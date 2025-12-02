@@ -1,0 +1,9 @@
+CC=gcc
+CFLAGS=-Wall -Wextra -Werror -g -pedantic -fPIE -fstack-protector-all -D_FORTIFY_SOURCE=2 -fsanitize=address
+all: bgrs_app
+
+bgrs_app: main.c fonction.c storage.c
+	$(CC) $(CFLAGS) -o bgrs_app main.c fonction.c storage.c
+
+clean:
+	rm -f bgrs_app
