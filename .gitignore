@@ -1,0 +1,22 @@
+# Fichiers à ignorer dans le dépôt BGRS
+
+# EXÉCUTABLES ET FICHIERS BINAIRES
+bgrs_app
+
+# FICHIERS DE SAUVEGARDE ET DE CHECKPOINT
+inventaire.save
+inventaire.chk
+
+# FICHIERS DE CONFIGURATION D'IDE / TEMPORAIRES
+# (Ignorer les dossiers de compilation)
+.idea/
+cmake-build-debug/
+
+# DOCUMENTATION / RAPPORTS
+# Le sujet PDF ne doit pas être mis à jour par erreur
+Projet_2025_2026_partie_1.pdf
+
+# Fichiers de log ou de trace (si ajoutés plus tard)
+*.log
+*.o
+*.out
