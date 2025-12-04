@@ -238,7 +238,8 @@ void supprimer_Produit(Produit **head) {
 
 /**
  * @brief Modifie un champ spécifique d'un produit existant.
- * * Permet de modifier Nom, Description, Quantité, Prix ou Catégorie.
+ * * Permet de modifier le Nom, la Description, la Quantité, le Prix,
+ * la Catégorie ou la Date de péremption.
  * Gère la réallocation mémoire si le nom ou la description changent.
  * * @param head Pointeur vers la tête de la liste.
  */
@@ -262,9 +263,9 @@ void modifier_Produit(Produit **head) {
     }
 
     printf("\nProduit : %s (ID: %u)\n", courant->nom, courant->id);
-    printf("1. Nom\n2. Description\n3. Quantite\n4. Prix\n5. Categorie\n6. Annuler\n");
+    printf("1. Nom\n2. Description\n3. Quantite\n4. Prix\n5. Categorie\n6. Péremption\n7. Annuler\n");
 
-    int choix = (int)saisir_entier_securise("Choix : ", 1, 6);
+    int choix = (int)saisir_entier_securise("Choix : ", 1, 7);
     char buffer[1025];
     char *nouvelle_chaine = NULL;
 
@@ -322,6 +323,14 @@ void modifier_Produit(Produit **head) {
                 }
             }
             break;
-        case 6: printf("Annule.\n"); break;
+		case 6:
+			printf("Nouvelle Date de peremption : ");
+			time_t peremption_time = (time_t)-1;
+    		while (peremption_time == (time_t)-1) {
+        	peremption_time = saisir_date_peremption("Date de peremption (JJ/MM/AAAA)");
+    		}
+			courant->date_peremption = peremption_time;
+			break;
+        case 7: printf("Annule.\n"); break;
     }
 }
