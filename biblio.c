@@ -213,3 +213,18 @@ Produit *Produit_position(Produit *head, const char *nom) {
     }
     return NULL;
 }
+
+
+void sanitize_string(char *str) { // <-- C'est le bon nom
+    if (!str) return;
+    for (int i = 0; str[i] != '\0'; i++) {
+        // Remplace les tabulations (casse le CSV) et les retours chariots
+        if (str[i] == '\t' || str[i] == '\r') {
+            str[i] = ' ';
+        }
+        // Optionnel : empêcher les caractères non imprimables
+        if (str[i] < 32 && str[i] != '\0') {
+            str[i] = '?';
+        }
+    }
+}

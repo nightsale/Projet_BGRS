@@ -94,6 +94,7 @@ void ajouter_Produit(Produit **head) {
     if (fgets(buffer_nom, sizeof(buffer_nom), stdin) == NULL) return;
 
     remove_newline(buffer_nom);
+	sanitize_string(buffer_nom);
 
     if (my_strlen(buffer_nom) == 0) return;
     if (Produit_position(*head, buffer_nom) != NULL) {
@@ -123,6 +124,7 @@ void ajouter_Produit(Produit **head) {
     printf("Description : ");
     if (fgets(buffer_desc, sizeof(buffer_desc), stdin) == NULL) return;
     remove_newline(buffer_desc);
+	sanitize_string(buffer_desc);
 
     time_t peremption_time = (time_t)-1;
     while (peremption_time == (time_t)-1) {
@@ -138,6 +140,7 @@ void rechercher_Produit(Produit **head){
     printf("\n=== RECHERCHE ===\nNom : ");
     if (fgets(buffer_nom, sizeof(buffer_nom), stdin) == NULL) return;
     remove_newline(buffer_nom);
+	sanitize_string(buffer_nom);
 
     Produit *recherche = Produit_position(*head, buffer_nom);
     if (recherche == NULL) {
@@ -227,6 +230,7 @@ void modifier_Produit(Produit **head) {
             printf("Nouveau nom : ");
             if (fgets(buffer, 65, stdin) == NULL) return;
             remove_newline(buffer);
+			sanitize_string(buffer);
             if (my_strlen(buffer) == 0) return;
 
             nouvelle_chaine = (char *)malloc(my_strlen(buffer) + 1);
@@ -242,6 +246,7 @@ void modifier_Produit(Produit **head) {
             printf("Nouvelle description : ");
             if (fgets(buffer, 1025, stdin) == NULL) return;
             remove_newline(buffer);
+			sanitize_string(buffer);
 
             nouvelle_chaine = (char *)malloc(my_strlen(buffer) + 1);
             if (!nouvelle_chaine) return;
