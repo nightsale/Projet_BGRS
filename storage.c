@@ -10,21 +10,23 @@
 
 //Parte chiffrement et checksum
 static void vigenere_encrypt(const char *input, const char *key, char *output) {
-    int len = my_strlen(key); // Utilisation version maison
+    int len = (int)my_strlen(key); // Cast explicite size_t -> int
     int i;
     for (i = 0; input[i] != '\0'; i++) {
-        output[i] = ((input[i] - 32 + key[i % len] - 32) % 95) + 32;
+        // Cast explicite du résultat final en (char)
+        output[i] = (char)(((input[i] - 32 + key[i % len] - 32) % 95) + 32);
     }
     output[i] = '\0';
 }
 
 static void vigenere_decrypt(const char *input, const char *key, char *output) {
-    int len = my_strlen(key); // Utilisation version maison
+    int len = (int)my_strlen(key); // Cast explicite size_t -> int
     int i;
     for (i = 0; input[i] != '\0'; i++) {
         int val = (input[i] - 32) - (key[i % len] - 32);
         if (val < 0) val += 95;
-        output[i] = (val % 95) + 32;
+        // Cast explicite en (char)
+        output[i] = (char)((val % 95) + 32);
     }
     output[i] = '\0';
 }
@@ -36,11 +38,15 @@ static unsigned long calculer_checksum(const char *filename) {
     unsigned long hash = 5381;
     int c;
     const char *key = VIGENERE_KEY;
+
+    // Correction boucle clé : cast unsigned char
     for (int i = 0; key[i] != '\0'; i++) {
-        hash = ((hash << 5) + hash) + key[i];
+        hash = ((hash << 5) + hash) + (unsigned char)key[i];
     }
+
+    // Correction boucle fichier : cast unsigned char
     while ((c = fgetc(f)) != EOF) {
-        hash = ((hash << 5) + hash) + c;
+        hash = ((hash << 5) + hash) + (unsigned char)c;
     }
     fclose(f);
     return hash;

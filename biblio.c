@@ -164,7 +164,7 @@ const char* recuperer_libelle_peremption(time_t peremption) {
 // --- GESTION LISTE ---
 
 void ajouter_loot_interne(Produit **head, const char *nom, char categorie,
-                                 int quantite, float prix, const char *desc, int peremption) {
+                          int quantite, float prix, const char *desc, time_t peremption) {
     if (!peremption) peremption=0;
 
     Produit *nouveau = (Produit *)malloc(sizeof(Produit));

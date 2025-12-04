@@ -29,7 +29,7 @@ uint32_t generate_unique_id(void);
 
 // --- Manipulation Liste (Complexe) ---
 // Note : head est de type struct Produit**
-void ajouter_loot_interne(struct Produit **head, const char *nom, char categorie, int quantite, float prix, const char *desc, int peremption);
+void ajouter_loot_interne(struct Produit **head, const char *nom, char categorie, int quantite, float prix, const char *desc, time_t peremption);
 struct Produit *Produit_position(struct Produit *head, const char *nom);
 
 #endif
