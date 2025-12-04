@@ -4,14 +4,25 @@
 #include <stdlib.h>   // Pour malloc, free, strtof
 #include <time.h>     // Pour time_t, difftime
 
-// --- GESTION ID (Déplacé ici) ---
-#define MY_UINT32_MAX 4294967295U
+// --- GESTION ID ---
+#define MY_UINT32_MAX 4294967295U // On met un maximum de 2^32-1
+
 static uint32_t next_available_id = 1;
 
+/**
+ * @brief Réinitialise le compteur d'ID global.
+ * * Cette fonction est utilisée lors du chargement d'un nouvel inventaire
+ * pour éviter les conflits ou les sauts injustifiés dans la numérotation.
+ */
 void reset_next_available_id(void) {
     next_available_id = 1;
 }
 
+/**
+ * @brief Génère un identifiant unique pour un produit.
+ * * @return uint32_t Le nouvel ID généré.
+ * @note Vérifie si le maximum (MY_UINT32_MAX) est atteint pour éviter l'overflow.
+ */
 uint32_t generate_unique_id(void) {
     if (next_available_id == MY_UINT32_MAX) {
         fprintf(stderr, "Alerte : ID max atteint.\n");
@@ -22,17 +33,33 @@ uint32_t generate_unique_id(void) {
 
 // --- OUTILS MAISON ---
 
+/**
+ * @brief Calcule la longueur d'une chaîne de caractères (implémentation maison).
+ * * @param str La chaîne à analyser.
+ * @return size_t Le nombre de caractères avant le '\0'.
+ */
 size_t my_strlen(const char *str) {
     size_t len = 0;
     while (str[len] != '\0') len++;
     return len;
 }
 
+/**
+ * @brief Convertit un caractère en majuscule.
+ * * @param c Le caractère à convertir.
+ * @return char Le caractère en majuscule ou inchangé s'il n'est pas une lettre.
+ */
 char my_toupper(char c) {
     if (c >= 'a' && c <= 'z') return c - 32;
     return c;
 }
 
+/**
+ * @brief Compare deux chaînes sans tenir compte de la casse (Case Insensitive).
+ * * @param s1 Première chaîne.
+ * @param s2 Deuxième chaîne.
+ * @return int 0 si égales, <0 si s1 < s2, >0 si s1 > s2.
+ */
 int my_strcasecmp(const char *s1, const char *s2) {
     while (*s1 && *s2) {
         char c1 = my_toupper(*s1);
@@ -43,6 +70,12 @@ int my_strcasecmp(const char *s1, const char *s2) {
     return my_toupper(*s1) - my_toupper(*s2);
 }
 
+/**
+ * @brief Copie une chaîne source vers une destination (implémentation maison).
+ * * @param dest Buffer de destination (doit être assez grand).
+ * @param src Chaîne source.
+ * @warning Ne vérifie pas la taille du buffer destination (délégué à l'appelant).
+ */
 void my_strcpy(char *dest, const char *src) {
     int i = 0;
     while (src[i] != '\0') {
@@ -52,6 +85,12 @@ void my_strcpy(char *dest, const char *src) {
     dest[i] = '\0';
 }
 
+
+/**
+ * @brief Supprime le caractère de saut de ligne '\n' à la fin d'une chaîne.
+ * * Utile après l'utilisation de fgets() qui conserve le retour chariot.
+ * @param buffer La chaîne à modifier.
+ */
 void remove_newline(char *buffer) {
     for (int i = 0; buffer[i] != '\0'; i++) {
         if (buffer[i] == '\n') {
@@ -63,6 +102,15 @@ void remove_newline(char *buffer) {
 
 // --- SAISIES ---
 
+/**
+ * @brief Demande une saisie flottante sécurisée à l'utilisateur.
+ * * Boucle tant que la saisie n'est pas un nombre valide compris entre min et max.
+ * Utilise strtof pour la conversion sécurisée.
+ * * @param invite Message à afficher à l'utilisateur.
+ * @param min Valeur minimale acceptée.
+ * @param max Valeur maximale acceptée.
+ * @return float La valeur validée.
+ */
 float saisir_float_securise(const char *invite, float min, float max) {
     char buffer[1024];
     float valeur = 0.0f;
@@ -86,6 +134,15 @@ float saisir_float_securise(const char *invite, float min, float max) {
     return valeur;
 }
 
+/**
+ * @brief Demande une saisie entière sécurisée à l'utilisateur.
+ * * Boucle tant que la saisie n'est pas un entier valide compris entre min et max.
+ * Utilise strtol pour la conversion et la détection d'erreurs.
+ * * @param invite Message à afficher.
+ * @param min Valeur minimale (long).
+ * @param max Valeur maximale (long).
+ * @return long La valeur validée.
+ */
 long saisir_entier_securise(const char *invite, long min, long max) {
     char buffer[1024];
     long valeur = 0;
@@ -109,6 +166,12 @@ long saisir_entier_securise(const char *invite, long min, long max) {
     return valeur;
 }
 
+/**
+ * @brief Demande la saisie d'une date et la convertit en time_t.
+ * * Attend un format JJ/MM/AAAA. Vérifie la validité calendaire (mois < 13, etc.).
+ * * @param invite Message à afficher.
+ * @return time_t Le timestamp de la date, ou 0 si vide/invalide.
+ */
 time_t saisir_date_peremption(const char *invite) {
     char buffer[64];
     struct tm tm_struct = {0};
@@ -137,7 +200,11 @@ time_t saisir_date_peremption(const char *invite) {
 }
 
 // --- UTILITAIRES ---
-
+/**
+ * @brief Renvoie le libellé complet correspondant au code catégorie.
+ * * @param cat Le caractère représentant la catégorie ('P', 'S', etc.).
+ * @return const char* Une chaîne statique décrivant la catégorie.
+ */
 const char* recuperer_libelle_categorie(char cat) {
     switch (cat) {
         case 'P': return "Potions et Elixirs";
@@ -149,6 +216,11 @@ const char* recuperer_libelle_categorie(char cat) {
     }
 }
 
+/**
+ * @brief Formate l'affichage de la date de péremption ou calcule le temps restant.
+ * * @param peremption Le timestamp de péremption.
+ * @return const char* Chaîne statique ("X jours", "PERIME !" ou "N/A").
+ */
 const char* recuperer_libelle_peremption(time_t peremption) {
     static char str[30];
     if (peremption == 0) return "N/A";
@@ -163,6 +235,17 @@ const char* recuperer_libelle_peremption(time_t peremption) {
 
 // --- GESTION LISTE ---
 
+/**
+ * @brief Fonction interne pour ajouter un produit directement (utilisé pour le loot/chargement).
+ * * Alloue dynamiquement les champs nom et description.
+ * * @param head Pointeur vers la tête de la liste.
+ * @param nom Nom du produit.
+ * @param categorie Code catégorie.
+ * @param quantite Quantité initiale.
+ * @param prix Prix unitaire.
+ * @param desc Description du produit.
+ * @param peremption Date de péremption (time_t).
+ */
 void ajouter_loot_interne(Produit **head, const char *nom, char categorie,
                           int quantite, float prix, const char *desc, time_t peremption) {
     if (!peremption) peremption=0;
@@ -204,6 +287,12 @@ void ajouter_loot_interne(Produit **head, const char *nom, char categorie,
     }
 }
 
+/**
+ * @brief Recherche un produit dans la liste par son nom.
+ * * @param head Tête de la liste.
+ * @param nom Nom recherché (insensible à la casse).
+ * @return Produit* Pointeur vers le produit trouvé ou NULL.
+ */
 Produit *Produit_position(Produit *head, const char *nom) {
     Produit *courant = head;
     while (courant != NULL) {
@@ -214,7 +303,12 @@ Produit *Produit_position(Produit *head, const char *nom) {
     return NULL;
 }
 
-
+/**
+ * @brief Assainit une chaîne de caractères pour la sécurité.
+ * * Remplace les tabulations (\t) par des espaces pour ne pas corrompre le fichier CSV de sauvegarde.
+ * Remplace également les retours chariots (\r) et gère les caractères non imprimables.
+ * * @param str La chaîne à nettoyer (modifiée en place).
+ */
 void sanitize_string(char *str) { // <-- C'est le bon nom
     if (!str) return;
     for (int i = 0; str[i] != '\0'; i++) {

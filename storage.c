@@ -8,7 +8,14 @@
 #define CHECKSUM_FILE "inventaire.chk"
 #define DATA_FILE "inventaire.save"
 
-//Parte chiffrement et checksum
+//Partie chiffrement et checksum
+/**
+ * @brief Chiffre une chaîne de caractères avec l'algorithme de Vigenère.
+ * * @param input Chaîne en clair.
+ * @param key Clé de chiffrement.
+ * @param output Buffer de sortie (doit être alloué).
+ * @note Effectue des casts explicites pour éviter les warnings de conversion.
+ */
 static void vigenere_encrypt(const char *input, const char *key, char *output) {
     int len = (int)my_strlen(key); // Cast explicite size_t -> int
     int i;
@@ -19,6 +26,12 @@ static void vigenere_encrypt(const char *input, const char *key, char *output) {
     output[i] = '\0';
 }
 
+/**
+ * @brief Déchiffre une chaîne de caractères chiffrée par Vigenère.
+ * * @param input Chaîne chiffrée.
+ * @param key Clé de déchiffrement.
+ * @param output Buffer de sortie.
+ */
 static void vigenere_decrypt(const char *input, const char *key, char *output) {
     int len = (int)my_strlen(key); // Cast explicite size_t -> int
     int i;
@@ -31,6 +44,12 @@ static void vigenere_decrypt(const char *input, const char *key, char *output) {
     output[i] = '\0';
 }
 
+/**
+ * @brief Calcule le Checksum (hash) d'un fichier pour vérifier son intégrité.
+ * * Utilise l'algorithme DJB2 modifié, mélangé avec la clé Vigenère pour plus de sécurité.
+ * * @param filename Nom du fichier à analyser.
+ * @return unsigned long Le hash calculé.
+ */
 static unsigned long calculer_checksum(const char *filename) {
     FILE *f = fopen(filename, "rb");
     if (!f) return 0;
@@ -52,6 +71,12 @@ static unsigned long calculer_checksum(const char *filename) {
     return hash;
 }
 
+/**
+ * @brief Sauvegarde l'intégralité de la liste chaînée dans un fichier.
+ * * Applique le chiffrement Vigenère sur chaque champ sensible avant écriture.
+ * Calcule et sauvegarde ensuite le checksum du fichier généré.
+ * * @param head Tête de la liste à sauvegarder.
+ */
 void sauvegarder_Inventaire(Produit *head) {
     FILE *f = fopen(DATA_FILE, "w");
     if (f == NULL) {
@@ -116,6 +141,13 @@ void sauvegarder_Inventaire(Produit *head) {
     printf("Succès : %d produits exportés.\n", compteur);
 }
 
+/**
+ * @brief Charge l'inventaire depuis le fichier de sauvegarde.
+ * * Vérifie d'abord l'intégrité du fichier via le checksum.
+ * Si intègre : détruit la liste actuelle, lit le fichier, déchiffre les champs
+ * et reconstruit la liste chaînée en mémoire.
+ * * @param head Pointeur vers la tête de la liste (sera modifié).
+ */
 void charger_Inventaire(Produit **head){
     FILE *f_chk = fopen(CHECKSUM_FILE, "r");
     if (f_chk) {

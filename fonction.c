@@ -3,7 +3,9 @@
 #include <stdlib.h>
 
 // --- FONCTIONS PUBLIQUES ---
-
+/**
+ * @brief Affiche le menu principal de l'application.
+ */
 void affichage_Menu(void){
     printf("\n=== Bureau de Gestion des Ressources de Soin (BGRS) ===\n");
     printf("1. Afficher l'inventaire complet\n");
@@ -16,6 +18,11 @@ void affichage_Menu(void){
     printf("8. Quitter\n");
 }
 
+/**
+ * @brief Affiche l'inventaire complet sous forme de tableau formaté.
+ * * Signale visuellement (en rouge) les produits périmés.
+ * * @param head Tête de la liste chaînée.
+ */
 void afficher_inventaire(Produit *head) {
     Produit *courant = head;
     printf("\n=== INVENTAIRE BGRS ===\n");
@@ -59,6 +66,10 @@ void afficher_inventaire(Produit *head) {
     printf("+------+----------------------------------+-----------------------+--------+-----------+-------------+\n");
 }
 
+/**
+ * @brief Initialise l'inventaire avec un jeu de données par défaut (Loot).
+ * * @param head Pointeur vers la tête de la liste.
+ */
 void start_loot(Produit **head) {
     printf("Chargement du loot de départ...\n");
     time_t now = time(NULL);
@@ -72,6 +83,12 @@ void start_loot(Produit **head) {
     printf("Loot chargé !\n");
 }
 
+/**
+ * @brief Libère proprement toute la mémoire allouée pour la liste.
+ * * Parcourt la liste et free() le nom, la description et la structure elle-même
+ * pour chaque maillon. Met le pointeur de tête à NULL.
+ * * @param head Pointeur vers la tête de la liste.
+ */
 void inventory_destroy(Produit **head){
     if (head == NULL || *head == NULL) return;
     Produit *courant = *head;
@@ -86,6 +103,12 @@ void inventory_destroy(Produit **head){
     *head = NULL;
 }
 
+/**
+ * @brief Gère l'ajout interactif d'un nouveau produit par l'utilisateur.
+ * * Effectue des saisies sécurisées, vérifie l'unicité du nom,
+ * nettoie les entrées (sanitize) et alloue la mémoire nécessaire.
+ * * @param head Pointeur vers la tête de la liste.
+ */
 void ajouter_Produit(Produit **head) {
     char buffer_nom[65], buffer_desc[1025], buffer_cat[10];
 
@@ -135,6 +158,11 @@ void ajouter_Produit(Produit **head) {
     printf("--> Produit ajoute avec succes !\n");
 }
 
+/**
+ * @brief Recherche et affiche un produit spécifique.
+ * * Demande le nom à l'utilisateur et affiche les détails si trouvé.
+ * * @param head Pointeur vers la tête de la liste.
+ */
 void rechercher_Produit(Produit **head){
     char buffer_nom[65];
     printf("\n=== RECHERCHE ===\nNom : ");
@@ -157,12 +185,21 @@ void rechercher_Produit(Produit **head){
     printf("+------+----------------------------------+-----------+--------+-----------+-------------+\n");
 }
 
+/**
+ * @brief Met le programme en pause jusqu'à l'appui sur Entrée.
+ * * Vide le buffer stdin si nécessaire.
+ */
 void attendre_entree(void) {
     printf("\nAppuyez sur [ENTREE] pour continuer...");
     char buffer[100];
     fgets(buffer, sizeof(buffer), stdin);
 }
 
+/**
+ * @brief Supprime un produit de la liste via son ID unique.
+ * * Gère la reconnexion des maillons de la liste chaînée et libère la mémoire.
+ * * @param head Pointeur vers la tête de la liste.
+ */
 void supprimer_Produit(Produit **head) {
     printf("\n=== SUPPRESSION D'UN PRODUIT ===\n");
     if (*head == NULL) {
@@ -199,6 +236,12 @@ void supprimer_Produit(Produit **head) {
     printf("--> Produit supprime.\n");
 }
 
+/**
+ * @brief Modifie un champ spécifique d'un produit existant.
+ * * Permet de modifier Nom, Description, Quantité, Prix ou Catégorie.
+ * Gère la réallocation mémoire si le nom ou la description changent.
+ * * @param head Pointeur vers la tête de la liste.
+ */
 void modifier_Produit(Produit **head) {
     printf("\n=== MODIFICATION D'UN PRODUIT ===\n");
     if (*head == NULL) {

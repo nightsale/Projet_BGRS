@@ -5,6 +5,13 @@
 
 static Produit **ptr_sauvegarde_inventaire = NULL;
 //handler pour la gestion de l'interruption
+
+/**
+ * @brief Gestionnaire de signal pour l'arrêt d'urgence (SIGINT / Ctrl+C).
+ * * Intercepte l'interruption pour libérer proprement la mémoire avant de quitter,
+ * évitant ainsi les fuites de mémoire (Memory Leaks) même en cas de fermeture brutale.
+ * * @param sig Numéro du signal reçu.
+ */
 void gestion_arret_urgence(int sig) {
     (void)sig; // Pour éviter le warning "unused variable"
 
