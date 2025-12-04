@@ -1,6 +1,7 @@
 #include "fonction.h"
 #include <signal.h> // Nécessaire pour gérer les signaux
 #include <stdlib.h> // Pour exit()
+#include <stdio.h>  // AJOUTER CECI pour printf
 
 static Produit **ptr_sauvegarde_inventaire = NULL;
 //handler pour la gestion de l'interruption

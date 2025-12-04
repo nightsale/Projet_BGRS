@@ -1,5 +1,8 @@
-#include "fonction.h"
+#include "fonction.h" // Inclut biblio_Maison.h
 #include <stdio.h>
+#include <stdlib.h> // strtoul, etc.
+
+#include <string.h> // AJOUTER CECI pour strtok, strlen, memset
 
 #define VIGENERE_KEY "CYBERBOULETTEFOREVER"
 #define CHECKSUM_FILE "inventaire.chk"
@@ -7,7 +10,7 @@
 
 //Parte chiffrement et checksum
 static void vigenere_encrypt(const char *input, const char *key, char *output) {
-    int len = strlen(key);
+    int len = my_strlen(key); // Utilisation version maison
     int i;
     for (i = 0; input[i] != '\0'; i++) {
         output[i] = ((input[i] - 32 + key[i % len] - 32) % 95) + 32;
@@ -16,7 +19,7 @@ static void vigenere_encrypt(const char *input, const char *key, char *output) {
 }
 
 static void vigenere_decrypt(const char *input, const char *key, char *output) {
-    int len = strlen(key);
+    int len = my_strlen(key); // Utilisation version maison
     int i;
     for (i = 0; input[i] != '\0'; i++) {
         int val = (input[i] - 32) - (key[i % len] - 32);
@@ -26,39 +29,27 @@ static void vigenere_decrypt(const char *input, const char *key, char *output) {
     output[i] = '\0';
 }
 
-/**
- * @brief Calcule un HMAC simplifié (Hash avec clé secrète).
- * L'attaquant ne peut pas générer ce checksum sans connaître la VIGENERE_KEY.
- */
 static unsigned long calculer_checksum(const char *filename) {
     FILE *f = fopen(filename, "rb");
     if (!f) return 0;
 
     unsigned long hash = 5381;
     int c;
-    // On hache d'abord la clé secrète.
-    // L'état initial du hash dépendra donc de cette clé.
     const char *key = VIGENERE_KEY;
     for (int i = 0; key[i] != '\0'; i++) {
         hash = ((hash << 5) + hash) + key[i];
     }
-
-    // On continue le hachage avec le contenu du fichier.
     while ((c = fgetc(f)) != EOF) {
         hash = ((hash << 5) + hash) + c;
     }
-
     fclose(f);
     return hash;
 }
 
-
-// partie sauvegarde et chargement
-// --- SAUVEGARDE ---
 void sauvegarder_Inventaire(Produit *head) {
     FILE *f = fopen(DATA_FILE, "w");
     if (f == NULL) {
-        perror("ERREUR: Impossible de créer le fichier de sauvegarde");
+        perror("ERREUR");
         return;
     }
 
@@ -73,7 +64,7 @@ void sauvegarder_Inventaire(Produit *head) {
         // ID
         snprintf(temp_str, sizeof(temp_str), "%u", courant->id);
         vigenere_encrypt(temp_str, VIGENERE_KEY, encrypted_str);
-        fprintf(f, "%s\t", encrypted_str); // Séparateur TAB
+        fprintf(f, "%s\t", encrypted_str);
 
         // NOM
         vigenere_encrypt(courant->nom ? courant->nom : "Inconnu", VIGENERE_KEY, encrypted_str);
@@ -106,75 +97,48 @@ void sauvegarder_Inventaire(Produit *head) {
         courant = courant->next;
         compteur++;
     }
-    fclose(f); // On ferme le fichier de données AVANT de calculer son checksum
+    fclose(f);
 
-    // --- ÉCRITURE DU CHECKSUM ---
     unsigned long check_val = calculer_checksum(DATA_FILE);
     FILE *f_chk = fopen(CHECKSUM_FILE, "w");
     if (f_chk) {
         fprintf(f_chk, "%lu", check_val);
         fclose(f_chk);
-        printf("Intégrité : Checksum calculé et sauvegardé (%lu).\n", check_val);
-    } else {
-        perror("Attention : Impossible de sauvegarder le checksum");
+        printf("Intégrité : Checksum calculé et sauvegardé.\n");
     }
 
     printf("Succès : %d produits exportés.\n", compteur);
 }
 
-// --- CHARGEMENT ---
 void charger_Inventaire(Produit **head){
-    // 1. VERIFICATION INTEGRITE
     FILE *f_chk = fopen(CHECKSUM_FILE, "r");
-
-    // Si le fichier de checksum existe, on DOIT le vérifier
     if (f_chk) {
         unsigned long stored_sum = 0;
         unsigned long current_sum = 0;
         char buffer_chk[64];
 
         if (fgets(buffer_chk, sizeof(buffer_chk), f_chk) != NULL) {
-            // Lecture
             stored_sum = strtoul(buffer_chk, NULL, 10);
-
-            // Calcul en direct
             current_sum = calculer_checksum(DATA_FILE);
 
-            // --- Zone de debug ---
-            //printf("\n[DEBUG] Checksum stocké (fichier .chk) : %lu\n", stored_sum);
-            //printf("[DEBUG] Checksum calculé (fichier .save): %lu\n", current_sum);
-
-            if (current_sum == 0) {
-                 printf("ERREUR CRITIQUE : Impossible de lire 'inventaire.save' pour vérification.\n");
-                 fclose(f_chk);
-                 return;
-            }
-
-            if (stored_sum != current_sum) {
-                printf("\n=========================================\n");
-                printf(" ALERTE SÉCURITÉ : INTÉGRITÉ COMPROMISE \n");
-                printf("=========================================\n");
-                printf("Le fichier a été modifié manuellement !\n");
-                printf("Chargement annulé.\n");
+            if (current_sum != 0 && stored_sum != current_sum) {
+                printf("\nALERTE SÉCURITÉ : INTÉGRITÉ COMPROMISE\n");
                 fclose(f_chk);
-                return; // on quitte
+                return;
             } else {
                 printf("Verif Intégrité OK.\n");
             }
         }
         fclose(f_chk);
-    } else {
-        printf("Note: Pas de fichier .chk, chargement sans sécurité.\n");
     }
 
-    // 2. CHARGEMENT
     if (*head != NULL) {
-        inventory_destroy(head);//on supprime le contenu actuel
+        inventory_destroy(head);
     }
 
     reset_next_available_id();
 
-    FILE *f = fopen(DATA_FILE, "r"); // on ouvre par secu apres avois verifier de l'auth du fichier
+    FILE *f = fopen(DATA_FILE, "r");
     if (!f) {
         printf("Aucun fichier de sauvegarde trouvé.\n");
         return;
@@ -194,25 +158,23 @@ void charger_Inventaire(Produit **head){
         Produit *nouveau = (Produit *)malloc(sizeof(Produit));
         if (!nouveau) { fclose(f); return; }
         memset(nouveau, 0, sizeof(Produit));
-
         nouveau->next = NULL;
 
-        // Lecture avec TABULATION \t
-        char *token = strtok(line_buffer, "\t"); //acceptable car verif du fichier
+        char *token = strtok(line_buffer, "\t");
         if (token) nouveau->id = generate_unique_id();
 
         token = strtok(NULL, "\t");
         if (token) {
             vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer);
-            nouveau->nom = (char *)malloc(strlen(decrypted_buffer) + 1);
-            if (nouveau->nom) strcpy(nouveau->nom, decrypted_buffer);
+            nouveau->nom = (char *)malloc(my_strlen(decrypted_buffer) + 1); // Utilisation version maison
+            if (nouveau->nom) my_strcpy(nouveau->nom, decrypted_buffer); // Utilisation version maison
         }
 
         token = strtok(NULL, "\t");
         if (token) {
              vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer);
-             nouveau->description = (char *)malloc(strlen(decrypted_buffer) + 1);
-             if (nouveau->description) strcpy(nouveau->description, decrypted_buffer);
+             nouveau->description = (char *)malloc(my_strlen(decrypted_buffer) + 1); // Utilisation version maison
+             if (nouveau->description) my_strcpy(nouveau->description, decrypted_buffer); // Utilisation version maison
         }
 
         token = strtok(NULL, "\t");
