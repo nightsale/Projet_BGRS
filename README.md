@@ -21,7 +21,7 @@ L'application permet la gestion complète d'une base de données de produits mé
 * **Affichage** : Liste formatée de tous les produits (ID, Nom, Catégorie, Quantité, Prix, Péremption).
 * **Ajout** : Création dynamique de nouveaux produits avec validation des champs.
 * **Suppression** : Retrait sécurisé d'un produit par son ID unique avec libération mémoire immédiate.
-* **Modification** : Mise à jour des champs (Nom, Description, Quantité, Prix, Catégorie).
+* **Modification** : Mise à jour des champs (Nom, Description, Quantité, Prix, Catégorie,Péremption).
 * **Recherche** : Recherche insensible à la casse par nom de produit.
 
 ### 🛡️ Sécurité & Robustesse (C Défensif)
