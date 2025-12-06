@@ -23,7 +23,7 @@ void sanitize_string(char *str);
 const char* recuperer_libelle_categorie(char cat);
 const char* recuperer_libelle_peremption(time_t peremption);
 
-// --- Gestion IDs (Déplacé ici pour être accessible partout) ---
+// --- Gestion IDs ---
 void reset_next_available_id(void);
 uint32_t generate_unique_id(void);
 

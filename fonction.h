@@ -18,7 +18,7 @@ typedef struct Produit {
     struct Produit *next;
 } Produit;
 
-// Fonctions Métier pures (Haut niveau)
+// Fonctions Métier
 void affichage_Menu(void);
 void afficher_inventaire(Produit *head);
 void inventory_destroy(Produit **head);

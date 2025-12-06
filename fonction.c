@@ -67,7 +67,7 @@ void afficher_inventaire(Produit *head) {
 }
 
 /**
- * @brief Initialise l'inventaire avec un jeu de données par défaut (Loot).
+ * @brief Initialise l'inventaire avec un jeu de données par défaut.
  * * @param head Pointeur vers la tête de la liste.
  */
 void start_loot(Produit **head) {

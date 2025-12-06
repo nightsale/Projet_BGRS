@@ -58,12 +58,12 @@ static unsigned long calculer_checksum(const char *filename) {
     int c;
     const char *key = VIGENERE_KEY;
 
-    // Correction boucle clé : cast unsigned char
+    // cast unsigned char
     for (int i = 0; key[i] != '\0'; i++) {
         hash = ((hash << 5) + hash) + (unsigned char)key[i];
     }
 
-    // Correction boucle fichier : cast unsigned char
+    // cast unsigned char
     while ((c = fgetc(f)) != EOF) {
         hash = ((hash << 5) + hash) + (unsigned char)c;
     }
@@ -204,15 +204,15 @@ void charger_Inventaire(Produit **head){
         token = strtok(NULL, "\t");
         if (token) {
             vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer);
-            nouveau->nom = (char *)malloc(my_strlen(decrypted_buffer) + 1); // Utilisation version maison
-            if (nouveau->nom) my_strcpy(nouveau->nom, decrypted_buffer); // Utilisation version maison
+            nouveau->nom = (char *)malloc(my_strlen(decrypted_buffer) + 1);
+            if (nouveau->nom) my_strcpy(nouveau->nom, decrypted_buffer);
         }
 
         token = strtok(NULL, "\t");
         if (token) {
              vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer);
-             nouveau->description = (char *)malloc(my_strlen(decrypted_buffer) + 1); // Utilisation version maison
-             if (nouveau->description) my_strcpy(nouveau->description, decrypted_buffer); // Utilisation version maison
+             nouveau->description = (char *)malloc(my_strlen(decrypted_buffer) + 1);
+             if (nouveau->description) my_strcpy(nouveau->description, decrypted_buffer);
         }
 
         token = strtok(NULL, "\t");
