@@ -112,6 +112,12 @@ Le projet a été soumis à une batterie de tests pour assurer sa stabilité:
 
 -----
 
+## 📚 Documentation
+La documentation technique complète (API, Graphes d'appels) générée automatiquement est disponible ici :
+
+[![Documentation](https://img.shields.io/badge/Documentation-En%20Ligne-blue?style=for-the-badge&logo=read-the-docs)](https://projet-bgrs.datapulse.nc)
+-----
+
 ## 👥 Auteur
 
 **Tao Battarel** - *Développement C Sécurisé*.
