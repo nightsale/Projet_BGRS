@@ -11,6 +11,11 @@ Le **Bureau de Gestion des Ressources de Soin (BGRS)** est une application CLI (
 Ce projet met en œuvre les principes de **programmation défensive**: gestion rigoureuse de la mémoire dynamique, validation stricte des entrées utilisateurs et robustesse face aux données corrompues.
 
 -----
+## 📚 Documentation
+La documentation technique complète (API, Graphes d'appels) générée automatiquement est disponible ici :
+
+[![Documentation](https://img.shields.io/badge/Documentation-En%20Ligne-blue?style=for-the-badge&logo=read-the-docs)](https://projet-bgrs.datapulse.nc)
+-----
 
 ## ✨ Fonctionnalités
 
@@ -146,11 +151,7 @@ Nous avons validé l'étanchéité du programme (absence de fuites mémoire) mê
 ==503== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
 ```
 -----
-## 📚 Documentation
-La documentation technique complète (API, Graphes d'appels) générée automatiquement est disponible ici :
 
-[![Documentation](https://img.shields.io/badge/Documentation-En%20Ligne-blue?style=for-the-badge&logo=read-the-docs)](https://projet-bgrs.datapulse.nc)
------
 
 ## 👥 Auteur
 
