@@ -32,10 +32,10 @@ static void vigenere_encrypt(const char *input, const char *key, char *output) {
  * @param key Clé de déchiffrement.
  * @param output Buffer de sortie.
  */
-static void vigenere_decrypt(const char *input, const char *key, char *output) {
+static void vigenere_decrypt(const char *input, const char *key, char *output, size_t max_len) {
     int len = (int)my_strlen(key); // Cast explicite size_t -> int
     int i;
-    for (i = 0; input[i] != '\0'; i++) {
+    for (i = 0; input[i] != '\0' && i < (int)max_len - 1; i++) {
         int val = (input[i] - 32) - (key[i % len] - 32);
         if (val < 0) val += 95;
         // Cast explicite en (char)
@@ -191,7 +191,7 @@ void charger_Inventaire(Produit **head){
 
     while (fgets(line_buffer, sizeof(line_buffer), f)) {
         line_buffer[strcspn(line_buffer, "\n")] = 0;
-        if (strlen(line_buffer) < 5) continue;
+        if (my_strlen(line_buffer) < 5) continue;
 
         Produit *nouveau = (Produit *)malloc(sizeof(Produit));
         if (!nouveau) { fclose(f); return; }
@@ -203,39 +203,39 @@ void charger_Inventaire(Produit **head){
 
         token = strtok(NULL, "\t");
         if (token) {
-            vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer);
+            vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer, sizeof(decrypted_buffer));
             nouveau->nom = (char *)malloc(my_strlen(decrypted_buffer) + 1);
             if (nouveau->nom) my_strcpy(nouveau->nom, decrypted_buffer);
         }
 
         token = strtok(NULL, "\t");
         if (token) {
-             vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer);
+            vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer, sizeof(decrypted_buffer));
              nouveau->description = (char *)malloc(my_strlen(decrypted_buffer) + 1);
              if (nouveau->description) my_strcpy(nouveau->description, decrypted_buffer);
         }
 
         token = strtok(NULL, "\t");
         if (token) {
-             vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer);
+            vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer, sizeof(decrypted_buffer));
              nouveau->quantite = atoi(decrypted_buffer);
         }
 
         token = strtok(NULL, "\t");
         if (token) {
-             vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer);
+            vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer, sizeof(decrypted_buffer));
              nouveau->prix_unitaire = strtof(decrypted_buffer, NULL);
         }
 
         token = strtok(NULL, "\t");
         if (token) {
-             vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer);
+            vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer, sizeof(decrypted_buffer));
              nouveau->categorie = decrypted_buffer[0];
         }
 
         token = strtok(NULL, "\t");
         if (token) {
-             vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer);
+            vigenere_decrypt(token, VIGENERE_KEY, decrypted_buffer, sizeof(decrypted_buffer));
              nouveau->date_peremption = (time_t)strtol(decrypted_buffer, NULL, 10);
         }
 
