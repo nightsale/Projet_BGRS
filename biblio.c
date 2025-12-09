@@ -101,7 +101,30 @@ void remove_newline(char *buffer) {
 }
 
 // --- SAISIES ---
+/**
+ * @brief Lit une chaîne de manière sécurisée (Anti-débordement).
+ * * Vérifie la taille, vide le buffer stdin si dépassement, et supprime le \n.
+ * * @param buffer Le tableau de char destination.
+ * @param taille La taille du tableau (sizeof(buffer)).
+ * @return int 1 si succès, 0 si erreur (vide ou trop long).
+ */
+int lire_input_safe(char *buffer, size_t taille) {
+    if (fgets(buffer, (int)taille, stdin) == NULL) return 0;
 
+    size_t len = my_strlen(buffer);
+
+    // Détection débordement : si le buffer est plein et ne finit pas par \n
+    if (len == taille - 1 && buffer[len - 1] != '\n') {
+        // On vide le tampon d'entrée
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF);
+        printf("\033[31m/!\\ Erreur : Saisie trop longue (limite : %lu caracteres).\033[0m\n", (unsigned long)taille - 1);
+        return 0; // Échec
+    }
+
+    remove_newline(buffer);
+    return 1; // Succès
+}
 /**
  * @brief Demande une saisie flottante sécurisée à l'utilisateur.
  * * Boucle tant que la saisie n'est pas un nombre valide compris entre min et max.
@@ -178,12 +201,14 @@ time_t saisir_date_peremption(const char *invite) {
     int jour, mois, annee;
 
     printf("%s (Laissez vide pour N/A) : ", invite);
-    if (fgets(buffer, sizeof(buffer), stdin) == NULL) return 0;
-    remove_newline(buffer);
+	if (!lire_input_safe(buffer, sizeof(buffer))) {
+        // Si overflow ou erreur, on renvoie erreur pour forcer la resaisie
+        return (time_t)-1;
+    }
 
     if (my_strlen(buffer) == 0) return 0;
 
-    if (sscanf(buffer, "%d/%d/%d", &jour, &mois, &annee) != 3) {
+	if (sscanf(buffer, "%d/%d/%d", &jour, &mois, &annee) != 3) {
         printf("Erreur : Format invalide (JJ/MM/AAAA).\n");
         return (time_t)-1;
     }
@@ -191,7 +216,7 @@ time_t saisir_date_peremption(const char *invite) {
         printf("Erreur : Date incoherente.\n");
         return (time_t)-1;
     }
-    tm_struct.tm_mday = jour;
+	tm_struct.tm_mday = jour;
     tm_struct.tm_mon  = mois - 1;
     tm_struct.tm_year = annee - 1900;
     tm_struct.tm_hour = 12;

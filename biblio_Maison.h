@@ -18,6 +18,7 @@ float saisir_float_securise(const char *invite, float min, float max);
 long saisir_entier_securise(const char *invite, long min, long max); // Déplacé ici car générique
 time_t saisir_date_peremption(const char *invite);
 void sanitize_string(char *str);
+int lire_input_safe(char *buffer, size_t taille);
 
 // --- Outils Métier / Affichage ---
 const char* recuperer_libelle_categorie(char cat);

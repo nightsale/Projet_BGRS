@@ -21,6 +21,7 @@ void affichage_Menu(void){
 /**
  * @brief Affiche l'inventaire complet sous forme de tableau formaté.
  * * Signale visuellement (en rouge) les produits périmés.
+ * * Affiche la description sur une ligne dédiée pour chaque produit.
  * * @param head Tête de la liste chaînée.
  */
 void afficher_inventaire(Produit *head) {
@@ -32,16 +33,21 @@ void afficher_inventaire(Produit *head) {
         return;
     }
 
-    printf("+------+----------------------------------+-----------------------+--------+-----------+-------------+\n");
+    // On définit une ligne de séparation standard pour le tableau
+    const char *separateur = "+------+----------------------------------+-----------------------+--------+-----------+-------------+";
+
+    printf("%s\n", separateur);
     printf("| ID   | NOM                              | CATEGORIE             | QTE    | PRIX (€)  | PEREMPTION  |\n");
-    printf("+------+----------------------------------+-----------------------+--------+-----------+-------------+\n");
+    printf("%s\n", separateur);
 
     while (courant != NULL) {
         const char *libelle_cat = recuperer_libelle_categorie(courant->categorie);
         const char *libelle_peremption = recuperer_libelle_peremption(courant->date_peremption);
 
+        // Vérification de la péremption pour la couleur
         int est_perime = (my_strcasecmp(libelle_peremption, "PERIME !") == 0);
 
+        // 1. Affichage de la ligne principale (ID, Nom, etc.)
         if (est_perime) {
             printf("| %-4u | %-32s | %-21s | %-6d | %-9.2f | \033[31m%-11s\033[0m |\n",
                    courant->id,
@@ -61,9 +67,20 @@ void afficher_inventaire(Produit *head) {
                    libelle_peremption
             );
         }
+
+        // 2. Affichage de la description sur la ligne du dessous
+        // On met un petit retrait pour faire propre
+        if (courant->description && my_strlen(courant->description) > 0) {
+            printf("| > Desc : %s\n", courant->description);
+        } else {
+            printf("| > Desc : (Aucune description)\n");
+        }
+
+        // 3. On ferme la case de ce produit avec un séparateur pour bien délimiter
+        printf("%s\n", separateur);
+
         courant = courant->next;
     }
-    printf("+------+----------------------------------+-----------------------+--------+-----------+-------------+\n");
 }
 
 /**
@@ -113,11 +130,12 @@ void ajouter_Produit(Produit **head) {
     char buffer_nom[65], buffer_desc[1025], buffer_cat[10];
 
     printf("\n=== SAISIE D'UN NOUVEAU PRODUIT ===\n");
-    printf("Nom du produit (max 64) : ");
-    if (fgets(buffer_nom, sizeof(buffer_nom), stdin) == NULL) return;
 
-    remove_newline(buffer_nom);
-	sanitize_string(buffer_nom);
+    // --- NOM ---
+    printf("Nom du produit (max 64) : ");
+    // Si la lecture échoue (trop long), on quitte la fonction pour éviter de créer n'importe quoi
+    if (!lire_input_safe(buffer_nom, sizeof(buffer_nom))) return;
+    sanitize_string(buffer_nom);
 
     if (my_strlen(buffer_nom) == 0) return;
     if (Produit_position(*head, buffer_nom) != NULL) {
@@ -125,11 +143,13 @@ void ajouter_Produit(Produit **head) {
         return;
     }
 
+    // --- CATEGORIE ---
     char categorie = '\0';
     int cat_valide = 0;
     while (!cat_valide) {
-        printf("\nSelectionnez la categorie :\n [P]otions, [S]oins, [M]edic, [O]utils, [C]onsommables\nVotre choix : ");
-        if (fgets(buffer_cat, sizeof(buffer_cat), stdin) != NULL) {
+        printf("\nSelectionnez la categorie [P, S, M, O, C] : ");
+        // Utilisation sécurisée ici aussi (évite overflow si on tape 50 char)
+        if (lire_input_safe(buffer_cat, sizeof(buffer_cat))) {
             char c = my_toupper(buffer_cat[0]);
             if (c == 'P' || c == 'S' || c == 'M' || c == 'O' || c == 'C') {
                 categorie = c;
@@ -140,15 +160,19 @@ void ajouter_Produit(Produit **head) {
         }
     }
 
-    // Le max est une constante arbitraire ici, ou LONG_MAX si tu inclus limits.h
+    // --- QUANTITE & PRIX (Utilisent déjà les fonctions sécurisées de biblio) ---
     int quantite = (int)saisir_entier_securise("Quantite : ", 0, 10000);
     float prix = saisir_float_securise("Prix unitaire : ", 0.0, 100000.0);
 
+    // --- DESCRIPTION ---
     printf("Description : ");
-    if (fgets(buffer_desc, sizeof(buffer_desc), stdin) == NULL) return;
-    remove_newline(buffer_desc);
-	sanitize_string(buffer_desc);
+    if (!lire_input_safe(buffer_desc, sizeof(buffer_desc))) {
+        printf("Annulation de l'ajout (description invalide).\n");
+        return;
+    }
+    sanitize_string(buffer_desc);
 
+    // --- PEREMPTION ---
     time_t peremption_time = (time_t)-1;
     while (peremption_time == (time_t)-1) {
         peremption_time = saisir_date_peremption("Date de peremption (JJ/MM/AAAA)");
@@ -166,9 +190,9 @@ void ajouter_Produit(Produit **head) {
 void rechercher_Produit(Produit **head){
     char buffer_nom[65];
     printf("\n=== RECHERCHE ===\nNom : ");
-    if (fgets(buffer_nom, sizeof(buffer_nom), stdin) == NULL) return;
-    remove_newline(buffer_nom);
-	sanitize_string(buffer_nom);
+
+    if (!lire_input_safe(buffer_nom, sizeof(buffer_nom))) return;
+    sanitize_string(buffer_nom);
 
     Produit *recherche = Produit_position(*head, buffer_nom);
     if (recherche == NULL) {
@@ -178,11 +202,16 @@ void rechercher_Produit(Produit **head){
 
     const char *libelle_peremption = recuperer_libelle_peremption(recherche->date_peremption);
 
-    printf("+------+----------------------------------+-----------+--------+-----------+-------------+\n");
     printf("| %-4u | %-32s | %-9c | %-6d | %-9.2f | %-11s |\n",
            recherche->id, recherche->nom, recherche->categorie,
            recherche->quantite, recherche->prix_unitaire, libelle_peremption);
     printf("+------+----------------------------------+-----------+--------+-----------+-------------+\n");
+
+    // --- AJOUT DE L'AFFICHAGE DESCRIPTION ---
+    printf("| Description :\n");
+    // On peut ajouter une petite mise en forme ou juste le texte brut
+    printf("| %s\n", recherche->description ? recherche->description : "Aucune description");
+    printf("+--------------------------------------------------------------------------------------+\n");
 }
 
 /**
@@ -269,13 +298,12 @@ void modifier_Produit(Produit **head) {
     char buffer[1025];
     char *nouvelle_chaine = NULL;
 
-    switch (choix) {
+switch (choix) {
         case 1: // NOM
             printf("Nouveau nom : ");
-            if (fgets(buffer, 65, stdin) == NULL) return;
-            remove_newline(buffer);
-			sanitize_string(buffer);
-            if (my_strlen(buffer) == 0) return;
+            if (!lire_input_safe(buffer, 65)) break; // On sort du case si erreur
+            sanitize_string(buffer);
+            if (my_strlen(buffer) == 0) break;
 
             nouvelle_chaine = (char *)malloc(my_strlen(buffer) + 1);
             if (!nouvelle_chaine) return;
@@ -288,9 +316,8 @@ void modifier_Produit(Produit **head) {
 
         case 2: // DESCRIPTION
             printf("Nouvelle description : ");
-            if (fgets(buffer, 1025, stdin) == NULL) return;
-            remove_newline(buffer);
-			sanitize_string(buffer);
+            if (!lire_input_safe(buffer, 1025)) break;
+            sanitize_string(buffer);
 
             nouvelle_chaine = (char *)malloc(my_strlen(buffer) + 1);
             if (!nouvelle_chaine) return;
@@ -311,9 +338,9 @@ void modifier_Produit(Produit **head) {
             printf("Prix mis a jour.\n");
             break;
 
-        case 5: // CATEGORIE
+		case 5: // CATEGORIE
             printf("Nouvelle categorie (P, S, M, O, C) : ");
-            if (fgets(buffer, sizeof(buffer), stdin) != NULL) {
+            if (lire_input_safe(buffer, sizeof(buffer))) { // Check overflow
                 char c = my_toupper(buffer[0]);
                 if (c == 'P' || c == 'S' || c == 'M' || c == 'O' || c == 'C') {
                     courant->categorie = c;
