@@ -112,6 +112,40 @@ Le projet a été soumis à une batterie de tests pour assurer sa stabilité:
 
 -----
 
+## 🛠 Compilation et Qualité du Code
+
+Le projet met un point d'honneur sur la sûreté de la mémoire. Pour garantir l'absence de fuites et de corruptions mémoire durant le développement, nous utilisons deux outils principaux : **AddressSanitizer** et **Valgrind**.
+
+### 1\. Configuration de Développement
+
+Actuellement, le `Makefile` est configuré pour un environnement de développement et de débogage rigoureux. Il inclut le flag :
+
+* `-fsanitize=address`: C'est un outil rapide intégré au compilateur GCC/Clang qui détecte les dépassements de tampon (buffer overflows) et les accès mémoire invalides (use-after-free) en temps réel pendant l'exécution.
+
+### 2\. Pourquoi ces outils ne sont pas en Production ?
+
+Bien que ces outils soient indispensables pour le développement, ils ne sont **pas destinés à la version de production** pour les raisons suivantes :
+
+* **Performance :** AddressSanitizer ralentit l'exécution du programme (généralement x2) et Valgrind peut le ralentir considérablement (x10 à x50).
+* **Surconsommation Mémoire :** Ces outils utilisent une quantité importante de RAM supplémentaire pour suivre les allocations.
+* **Comportement :** En production, on privilégie la stabilité et la vitesse via une compilation optimisée (ex: `-O2` ou `-O3`) sans instrumentation de débogage.
+
+### 3\. Vérification de la Mémoire (Preuve Valgrind)
+
+Nous avons validé l'étanchéité du programme (absence de fuites mémoire) même lors d'arrêts ou de scénarios complexes. Ci-dessous, un rapport **Valgrind** confirmant que toute la mémoire allouée dynamiquement a été correctement libérée à la fermeture du programme :
+
+```text
+==503== 
+==503== HEAP SUMMARY:
+==503==     in use at exit: 0 bytes in 0 blocks
+==503==   total heap usage: 23 allocs, 23 frees, 2,719 bytes allocated
+==503== 
+==503== All heap blocks were freed -- no leaks are possible
+==503== 
+==503== For lists of detected and suppressed errors, rerun with: -s
+==503== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+```
+-----
 ## 📚 Documentation
 La documentation technique complète (API, Graphes d'appels) générée automatiquement est disponible ici :
 
