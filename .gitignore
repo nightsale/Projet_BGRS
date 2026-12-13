@@ -1,23 +1,30 @@
-# Fichiers à ignorer dans le dépôt BGRS
-
-# EXÉCUTABLES ET FICHIERS BINAIRES
+# Binaries & object files
 bgrs_app
+*.o
 
-# FICHIERS DE SAUVEGARDE ET DE CHECKPOINT
+# Save & checksum files
 inventaire.save
 inventaire.chk
 
-# FICHIERS DE CONFIGURATION D'IDE / TEMPORAIRES
-# (Ignorer les dossiers de compilation)
+# IDE / build directories
 .idea/
-cmake-build-debug/
+.vscode/
+cmake-build-*/
+docs/
 
-# DOCUMENTATION / RAPPORTS
-# Le sujet PDF ne doit pas être mis à jour par erreur
+# Academic assignment PDF
 Projet_2025_2026_partie_1.pdf
 
-# Fichiers de log ou de trace (si ajoutés plus tard)
+# LaTeX sources & temp files
+*.tex
+*.aux
 *.log
-*.o
 *.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Logs & CI
+*.log
 .gitlab-ci.yml
